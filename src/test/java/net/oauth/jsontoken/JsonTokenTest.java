@@ -99,6 +99,21 @@ public class JsonTokenTest extends JsonTokenTestBase {
     assertNullPayload(token);
   }
 
+  public void testSignatureAlgorithm_mlDsa65() throws Exception {
+    assertEquals(SignatureAlgorithm.ML_DSA_65, SignatureAlgorithm.getFromJsonName("ML-DSA-65"));
+    assertEquals("ML-DSA-65", SignatureAlgorithm.ML_DSA_65.getNameForJson());
+    assertEquals("SHA256", SignatureAlgorithm.ML_DSA_65.getHashAlgorithm());
+    assertThrows(
+        IllegalArgumentException.class, () -> SignatureAlgorithm.getFromJsonName("ML_DSA_65"));
+    assertThrows(NullPointerException.class, () -> SignatureAlgorithm.getFromJsonName(null));
+
+    JsonObject header = new JsonObject();
+    header.addProperty(JsonToken.ALGORITHM_HEADER, "ML-DSA-65");
+    JsonObject payload = new JsonObject();
+    JsonToken token = new JsonToken(header, payload, clock, "header.payload.sig");
+    assertEquals(SignatureAlgorithm.ML_DSA_65, token.getSignatureAlgorithm());
+  }
+
   private void assertNullPayload(JsonToken token) throws Exception {
     assertNull(token.getIssuer());
     assertNull(token.getAudience());
