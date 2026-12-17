@@ -15,6 +15,8 @@
  */
 package net.oauth.jsontoken.crypto;
 
+import java.util.Objects;
+
 /** Enum of the signature algorithms supported by this package. */
 public enum SignatureAlgorithm {
   /** HMAC with SHA-256 */
@@ -34,7 +36,18 @@ public enum SignatureAlgorithm {
    * @deprecated SHA-1 is vulnerable to collision attacks
    */
   @Deprecated
-  RS1("SHA1");
+  RS1("SHA1"),
+  /**
+   * ML-DSA-65 post-quantum digital signature algorithm (RFC 9964). Uses "SHA256" as the
+   * MessageDigest algorithm for auxiliary payload hashes ({@link #getHashAlgorithm()}), not for
+   * signature generation or verification.
+   */
+  ML_DSA_65("SHA256") {
+    @Override
+    public String getNameForJson() {
+      return "ML-DSA-65";
+    }
+  };
 
   private final String hashAlg;
 
@@ -59,6 +72,13 @@ public enum SignatureAlgorithm {
 
   /** Given the name of the algorithm in the envelope, returns the corresponding enum instance. */
   public static SignatureAlgorithm getFromJsonName(String name) {
-    return SignatureAlgorithm.valueOf(name);
+    Objects.requireNonNull(name, "Name is null");
+    for (SignatureAlgorithm algorithm : values()) {
+      if (algorithm.getNameForJson().equals(name)) {
+        return algorithm;
+      }
+    }
+    throw new IllegalArgumentException(
+        "No enum constant " + SignatureAlgorithm.class.getCanonicalName() + "." + name);
   }
 }
