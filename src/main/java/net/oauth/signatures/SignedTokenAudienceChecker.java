@@ -66,7 +66,7 @@ public class SignedTokenAudienceChecker implements Checker {
     }
 
     if (!Objects.equal(ourUri.getPath(), tokenUri.getPath())) {
-      throw new SignatureException("path in token URI (" + tokenUri.getAuthority() + ") is wrong");
+      throw new SignatureException("path in token URI (" + tokenUri.getPath() + ") is wrong");
     }
 
     if (!Objects.equal(ourUri.getQuery(), tokenUri.getQuery())) {
